@@ -6,7 +6,7 @@
 
 This repository contains the complete, reproducible computational pipeline and econometric models accompanying the manuscript:
 
-> **"The Semantic–Fiscal Gap in Circular Procurement: A Computational Econometric Audit and Governance Framework"** *(Submitted to Cities)*
+> **"The Semantic–Fiscal Gap in Circular Procurement: A Computational Econometric Audit and Governance Framework"** *(Submitted for Peer Review)*
 
 To overcome strict government Non-Disclosure Agreements (NDAs) regarding proprietary line-item public procurement pricing, this package provides a statistically engineered **Synthetic Twin Dataset ($N=1,420$)**. Generated via a Gaussian Copula model, this twin preserves the exact multivariate distributions, variances, and complex non-linear econometric relationships of the original empirical data while remaining fully open-source.
 
@@ -97,17 +97,15 @@ This pipeline requires **Python 3.9+** and utilizes the following core libraries
 If you utilize this code or the synthetic dataset in your research, please cite the accompanying paper and Zenodo repository:
 
 ```bibtex
-@article{aghili2026semantic,
+@article{semantic,
   title={The Semantic-Fiscal Gap in Circular Procurement: A Computational Econometric Audit and Governance Framework},
-  author={Aghili, Seyedarash and Aygörmez, Yurdakul},
-  journal={Cities},
+    journal={Journal of Purchasing and Supply Management},
   year={2026},
   note={Under Review}
 }
 
-@dataset{aghili2026dataset,
-  author       = {Aghili, Seyedarash and Aygörmez, Yurdakul},
-  title        = {Semantic-Fiscal Gap Replication Package: Code, Synthetic Data, and Supplementary Materials},
+@dataset{dataset,
+    title        = {Semantic-Fiscal Gap Replication Package: Code, Synthetic Data, and Supplementary Materials},
   month        = mar,
   year         = 2026,
   publisher    = {Zenodo},
