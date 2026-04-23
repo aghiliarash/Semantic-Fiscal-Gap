@@ -151,8 +151,8 @@ def generate_ground_truth_data(n_samples=1420):
     
     fiscal_alloc_pct = np.clip(fiscal_alloc_pct, 0.05, 15.0)
 
-    project_value_eur = np.random.gamma(shape=0.5, scale=16.4e6, size=n_samples) + 500000
-    project_value_eur = np.round(project_value_eur, -3)
+    project_value_usd = np.random.gamma(shape=0.5, scale=16.4e6, size=n_samples) + 500000
+    project_value_usd = np.round(project_value_usd, -3)
 
     num_circular_clauses = np.round(np.abs(cis_score * 0.9 + np.random.normal(0, 1, n_samples))).astype(int)
     num_circular_clauses = np.clip(num_circular_clauses, 0, 12)
@@ -173,7 +173,7 @@ def generate_ground_truth_data(n_samples=1420):
 
     real_data = pd.DataFrame({
         'tender_id': range(1, n_samples + 1),
-        'project_value_eur': project_value_eur,
+        'project_value_usd': project_value_usd,
         'cis_score': cis_score,
         'fiscal_alloc_pct': fiscal_alloc_pct,
         'downstream_alloc_pct': downstream_alloc_pct,
@@ -233,7 +233,7 @@ def main():
         raise FileNotFoundError(f"ERROR: Raw dataset not found at '{RAW_DATA_PATH}'.")
 
     df = pd.read_csv(RAW_DATA_PATH)
-    df['log_project_value'] = np.log(df['project_value_eur'] + 1)
+    df['log_project_value'] = np.log(df['project_value_usd'] + 1)
     
     df.to_csv(PROCESSED_DATA_PATH, index=False)
     print("Preprocessing complete. Log-transformed project value created.")
