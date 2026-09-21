@@ -4,40 +4,40 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19290684.svg)](https://doi.org/10.5281/zenodo.19290684) 
 
-This repository contains the complete, reproducible computational pipeline and econometric models accompanying the manuscript:
+This repository replicates the econometric analysis from the manuscript:
+**"The Semantic–Fiscal Gap in Circular Procurement: A Computational Econometric Audit and Governance Framework"**
 
-> **"The Semantic–Fiscal Gap in Circular Procurement: A Computational Econometric Audit and Governance Framework"** *(Submitted for Peer Review)*
+To overcome strict government Non-Disclosure Agreements (NDAs) regarding proprietary line-item public procurement pricing, this package generates a statistically engineered Synthetic Twin Dataset (N=1,420) using a Gaussian Copula model.
 
-To overcome strict government Non-Disclosure Agreements (NDAs) regarding proprietary line-item public procurement pricing, this package provides a statistically engineered **Synthetic Twin Dataset ($N=1,420$)**. Generated via a Gaussian Copula model, this twin preserves the exact multivariate distributions, variances, and complex non-linear econometric relationships of the original empirical data while remaining fully open-source.
+---
+
+## 📊 Econometric Pipeline
+This pipeline directly addresses complex non-linear data distributions (bounded fractional outcomes with a discrete mass at exact zero) by integrating Python and R:
+1. **FE-OLS** (Python: `statsmodels` with HC3 robust standard errors)
+2. **Fractional Logit** (Python: `statsmodels` Quasi-Maximum Likelihood GLM)
+3. **Zero-Inflated Beta (ZIB)** (R: `glmmTMB` package)
+4. **Cross-Sectional Threshold Regression** (R: `strucchange` / Hansen [2000] structural break)
 
 ---
 
 ## 📂 Repository Structure
-
 ```text
 Semantic-Fiscal-Gap/
 │
-├── data_raw/
-│   └── synthetic_procurement_data.csv    # Generated synthetic twin dataset
-│
-├── data_processed/
-│   ├── processed_dataset.csv             # Cleaned data with log transformations
-│   └── panel_data_with_interaction.csv   # Final dataset ready for OLS regression
-│
-├── scripts/
-│   ├── data_generation.py                # Gaussian Copula synthetic data generator
-│   ├── preprocessing.py                  # Variable transformation logic
-│   ├── semantic_gap_construction.py      # Computes the CIS x Digital interaction
-│   ├── econometric_model_estimation.py   # Main Fixed-Effects OLS modeling
-│   └── robustness_analysis.py            # HC1 standard error robustness checks
-│
-├── outputs/
-│   └── tables/                           # Auto-generated regression output files
-│
-├── replication_run.py                    # Master execution script
+├── README.md                             # Documentation
 ├── requirements.txt                      # Python dependencies
-├── LICENSE                               # MIT License
-└── README.md
+├── install.R                             # R dependencies
+├── replication_run.py                    # Master execution script (runs both Python & R)
+│
+├── data_raw/                             # Auto-generated synthetic twin data
+├── data_processed/                       # Auto-generated transformed panel data
+├── outputs/tables/                       # Auto-generated regression output files
+│
+└── scripts/
+    ├── 01_data_generation.py             # Gaussian Copula synthetic data generator
+    ├── 02_preprocessing.py               # Variable transformation & Interaction terms
+    ├── 03_ols_and_fraclogit.py           # Python: FE-OLS and Fractional Logit models
+    └── 04_zib_and_threshold_models.R     # R: Zero-Inflated Beta & Cross-sectional Threshold
 ```
 
 ---
@@ -48,48 +48,46 @@ You can reproduce the entire methodology—from data synthesis to the final regr
 
 **1. Clone the repository:**
 ```bash
-git clone [https://github.com/aghiliarash/Semantic-Fiscal-Gap.git](https://github.com/aghiliarash/Semantic-Fiscal-Gap.git)
+git clone https://github.com/ProjMgmt-Lab/Semantic-Fiscal-Gap.git
 cd Semantic-Fiscal-Gap
 ```
 
-**2. Install dependencies:**
+**2. Install dependencies (Requires both Python and R):**
 ```bash
 pip install -r requirements.txt
+Rscript install.R
 ```
 
 **3. Execute the master pipeline:**
 ```bash
-# First, generate the synthetic dataset
-python scripts/data_generation.py
-
-# Second, run the full econometric pipeline
 python replication_run.py
 ```
-*All final results, including the main regression output (`table2_main_regression_results.txt`), will automatically save to the `outputs/tables/` directory.*
+*All final results, including the main regression outputs and structural break tests, will automatically save to the  `outputs/tables/` directory.*
 
 ---
 
-## 📊 Econometric Model Specification
+## 📐 Primary Model Specification
 
-The core hypothesis is tested using a strict Fixed-Effects Ordinary Least Squares (OLS) regression with Heteroskedasticity-Consistent (HC3) standard errors. The model estimated in `econometric_model_estimation.py` is defined as:
+The core hypothesis is evaluated via the following fixed-effects specification estimated in `03_ols_and_fraclogit.py`: 
 
-$$\text{Fiscal Allocation (\%)} = \beta_0 + \beta_1(\text{CIS}) + \beta_2(\text{Digital}) + \beta_3(\text{CIS} \times \text{Digital}) + \gamma(\ln(\text{ProjectValue})) + \delta(\text{Type}) + \mu(\text{Region}) + \lambda(\text{Year}) + \epsilon$$
+$$
+\text{Fiscal Allocation (\%)} = \beta_0 + \beta_1 (\text{CIS}) + \beta_2 (\text{Digital}) + \beta_3 (\text{CIS} \times \text{Digital}) + \gamma \bigl(\ln(\text{ProjectValue})\bigr) + \delta (\text{Type}) + \mu (\text{Region}) + \lambda (\text{Year}) + \epsilon
+$$
 
 **Variable Definitions:**
-* **Dependent Variable:** `fiscal_alloc_pct` (Percentage of BoQ allocated to circular clauses)
-* **Independent Variable:** `cis_score` (Circularity Intensity Score)
-* **Moderator:** `digital_mandate` (Binary: 1 if BIM LOD 350+ is mandated, 0 otherwise)
-* **Interaction Term:** `interaction` ($\beta_3$ isolating the effect of digital verification)
-* **Controls:** Project scale (`log_project_value`) and fixed effects for `building_type`, `region`, and `year`.
-
+* **Dependent Variable: fiscal_alloc_pct (Percentage of BoQ allocated to circular clauses)
+* **Independent Variable: cis_score (Circularity Intensity Score)
+* **Moderator: digital_mandate (Binary: 1 if BIM LOD 350+ is mandated, 0 otherwise)
+* **Interaction Term: interaction (β3 isolating the effect of digital verification)
+* **Controls: Project scale (log_project_value) and fixed effects for building_type, region, and year.
 ---
 
 ## 🔗 Dependencies
-This pipeline requires **Python 3.9+** and utilizes the following core libraries:
-* `pandas` & `numpy` (Data manipulation)
-* `statsmodels` (Econometric modeling)
-* `sdv` (Synthetic Data Vault for Gaussian Copula generation)
-* `scikit-learn` (Validation metrics)
+This pipeline requires Python 3.9+ and utilizes the following core libraries:
+ - pandas & numpy (Data manipulation)
+ - statsmodels (Econometric modeling)
+ - sdv (Synthetic Data Vault for Gaussian Copula generation)
+ - scikit-learn (Validation metrics)
 
 ---
 
